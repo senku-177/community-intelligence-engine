@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Community Intelligence Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a08;
+    --surface: #111110;
+    --border: #232320;
+    --text: #e8e6df;
+    --muted: #7a7870;
+    --gold: #d4a847;
+    --gold-dim: #8a6c2a;
+    --silver: #8fa3b1;
+    --accent: #c8f060;
+    --accent-dim: #7a9438;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.6;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* NAV */
+  nav {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .nav-price {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* HERO */
+  .hero {
+    padding: 80px 0 60px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 28px;
+  }
+
+  .hero-label::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(36px, 6vw, 58px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+  }
+
+  .cta-group {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #0a0a08;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    padding: 14px 28px;
+    text-decoration: none;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .btn-primary:hover::after { opacity: 0.12; }
+  .btn-primary:hover { transform: translateY(-2px); }
+
+  .btn-price {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* SIGNAL DEMO */
+  .demo-block {
+    margin: 64px 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 28px;
+    animation: fadeUp 0.6s 0.15s ease both;
+  }
+
+  .demo-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .signal-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .signal-row:first-of-type { border-top: none; }
+
+  .tier-badge {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 4px 10px;
+    letter-spacing: 0.08em;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .tier-gold { background: var(--gold-dim); color: var(--gold); }
+  .tier-silver { background: #1e2a30; color: var(--silver); }
+
+  .signal-content {}
+
+  .signal-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .signal-quote {
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+    padding-left: 12px;
+    border-left: 2px solid var(--border);
+    margin-bottom: 6px;
+  }
+
+  .signal-meta {
+    font-size: 11px;
+    color: var(--accent-dim);
+    letter-spacing: 0.06em;
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 64px 0;
+  }
+
+  /* SECTIONS */
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: clamp(22px, 3.5vw, 30px);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  .section-body {
+    color: var(--muted);
+    max-width: 560px;
+    margin-bottom: 40px;
+  }
+
+  /* HOW IT WORKS */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-bottom: 48px;
+  }
+
+  .step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .step:last-child { border-bottom: 1px solid var(--border); }
+
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 11px;
+    color: var(--accent-dim);
+    letter-spacing: 0.1em;
+    flex-shrink: 0;
+    width: 28px;
+    padding-top: 2px;
+  }
+
+  .step-text { color: var(--text); font-size: 14px; }
+  .step-text strong { color: var(--accent); font-weight: 500; }
+
+  /* PROMPTS GRID */
+  .prompts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+
+  @media (max-width: 560px) { .prompts-grid { grid-template-columns: 1fr; } }
+
+  .prompt-card {
+    border: 1px solid var(--border);
+    padding: 20px;
+    background: var(--surface);
+    transition: border-color 0.2s;
+    cursor: default;
+  }
+
+  .prompt-card:hover { border-color: var(--accent-dim); }
+
+  .prompt-num {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .prompt-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  .prompt-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .prompt-card.wide { grid-column: 1 / -1; }
+
+  /* FOR WHO */
+  .audience-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+
+  .audience-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .audience-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .audience-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .audience-desc {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* WHAT'S INSIDE */
+  .inside-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 48px;
+  }
+
+  .inside-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .inside-list li::before {
+    content: '→';
+    color: var(--accent);
+    flex-shrink: 0;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .inside-list li span { color: var(--muted); }
+
+  /* FOOTER CTA */
+  .footer-cta {
+    padding: 64px 0;
+    text-align: center;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-cta h2 {
+    margin-bottom: 12px;
+  }
+
+  .footer-cta p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 32px;
+  }
+
+  .footer-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  footer {
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-1 { animation: fadeUp 0.5s 0.1s ease both; }
+  .fade-2 { animation: fadeUp 0.5s 0.2s ease both; }
+  .fade-3 { animation: fadeUp 0.5s 0.3s ease both; }
+  .fade-4 { animation: fadeUp 0.5s 0.4s ease both; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <nav>
+    <span class="nav-logo">Community Intelligence Engine</span>
+    <span class="nav-price">$5 one-time</span>
+  </nav>
+</div>
+
+<!-- HERO -->
+<div class="container">
+  <section class="hero">
+    <div class="hero-label">AI Research Kit</div>
+    <h1>Mine Reddit + Twitter for<br><em>real startup signals.</em></h1>
+    <p class="hero-sub">A skill file + 5 prompt templates that turn your AI into a community research analyst. Real quotes. Real pain. Real opportunities — not AI guesses.</p>
+    <div class="cta-group">
+      <a href="https://virenqo.gumroad.com/l/rywyhp" class="btn-primary">
+        Get the bundle →
+      </a>
+      <span class="btn-price">$5 · instant download · no subscription</span>
+    </div>
+  </section>
+
+  <!-- LIVE OUTPUT DEMO -->
+  <div class="demo-block fade-1">
+    <div class="demo-label">// Sample output — Opportunity Hunter mode · niche: invoicing tools</div>
+
+    <div class="signal-row">
+      <span class="tier-badge tier-gold">GOLD</span>
+      <div class="signal-content">
+        <div class="signal-title">Auto-reconciliation for freelancers billing across multiple platforms</div>
+        <div class="signal-quote">"I spend 3 hours every month matching invoices to payments manually. QuickBooks is built for accountants, not me."</div>
+        <div class="signal-meta">Score: 9/10 · Pain: HIGH · Monetization: STRONG · r/freelance · 847 upvotes</div>
+      </div>
+    </div>
+
+    <div class="signal-row">
+      <span class="tier-badge tier-gold">GOLD</span>
+      <div class="signal-content">
+        <div class="signal-title">Late payment follow-up automation without sounding aggressive</div>
+        <div class="signal-quote">"I hate chasing clients for money. I'd pay just for something that does the awkward follow-up emails for me."</div>
+        <div class="signal-meta">Score: 8/10 · Pain: HIGH · Monetization: STRONG · r/smallbusiness · 612 upvotes</div>
+      </div>
+    </div>
+
+    <div class="signal-row">
+      <span class="tier-badge tier-silver">SILVER</span>
+      <div class="signal-content">
+        <div class="signal-title">Invoice templates that don't look like they were made in 2009</div>
+        <div class="signal-quote">"Why is every free invoice template hideous? I'm embarrassed to send these to clients."</div>
+        <div class="signal-meta">Score: 6/10 · Pain: MEDIUM · Monetization: WEAK · r/freelance · 289 upvotes</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <!-- HOW IT WORKS -->
+  <section class="fade-2">
+    <div class="section-label">// How it works</div>
+    <h2>One prompt. Full pipeline.</h2>
+    <p class="section-body">Load the skill into your AI, paste a prompt, fill in one placeholder. Your AI does the rest — no guiding required.</p>
+
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">01</span>
+        <span class="step-text">Upload the skill file to your AI via Settings → Skills (or paste it manually — instructions included)</span>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <span class="step-text">Pick a prompt, fill in <strong>[YOUR NICHE]</strong>, paste it — Your AI infers your goal and runs automatically</span>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <span class="step-text">Your AI generates 15+ queries, runs 6–8 searches across Reddit and Twitter, scores every result</span>
+      </div>
+      <div class="step">
+        <span class="step-num">04</span>
+        <span class="step-text">Get tiered output: <strong>GOLD / SILVER / TRASH</strong> — each with a real quote, specific target user, and startup idea</span>
+      </div>
+      <div class="step">
+        <span class="step-num">05</span>
+        <span class="step-text">Reply <strong>"Go deeper on #1"</strong> — get competitor breakdown, MVP features, pricing model, first 10 users</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- 5 PROMPTS -->
+  <section class="fade-3">
+    <div class="section-label">// What's included</div>
+    <h2>5 prompts for every situation.</h2>
+    <p class="section-body">Each one is copy-paste ready with a fill-in guide, example outputs, and a pro tip for chaining into the next step.</p>
+
+    <div class="prompts-grid">
+      <div class="prompt-card">
+        <div class="prompt-num">PROMPT 01</div>
+        <div class="prompt-name">Indie Hacker Idea Sprint</div>
+        <div class="prompt-desc">Have a niche. Want GOLD startup ideas backed by real payment signals and complaints.</div>
+      </div>
+      <div class="prompt-card">
+        <div class="prompt-num">PROMPT 02</div>
+        <div class="prompt-name">College Dev Project Finder</div>
+        <div class="prompt-desc">Need a real project to build. Scoped to your stack, your timeframe, your portfolio goals.</div>
+      </div>
+      <div class="prompt-card">
+        <div class="prompt-num">PROMPT 03</div>
+        <div class="prompt-name">Niche Entry Audit</div>
+        <div class="prompt-desc">Get an honest verdict on whether a niche has demand, how saturated it is, and where the gaps are.</div>
+      </div>
+      <div class="prompt-card">
+        <div class="prompt-num">PROMPT 04</div>
+        <div class="prompt-name">Competitor Teardown</div>
+        <div class="prompt-desc">Know your market. Mine real user frustrations around a specific tool to find your wedge.</div>
+      </div>
+      <div class="prompt-card wide">
+        <div class="prompt-num">PROMPT 05</div>
+        <div class="prompt-name">Blank Slate Explorer</div>
+        <div class="prompt-desc">No niche. No idea. Sweeps 3 spaces in parallel, compares signal strength, recommends where to go deeper. Start here if you have nothing.</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- WHO IT'S FOR -->
+  <section class="fade-4">
+    <div class="section-label">// Who this is for</div>
+    <h2>Built for three types of builders.</h2>
+
+    <div class="audience-list">
+      <div class="audience-item">
+        <span class="audience-icon">⚡</span>
+        <div>
+          <div class="audience-title">Indie hackers & solo founders</div>
+          <div class="audience-desc">You want validated ideas without months of customer discovery. Mine communities for pain, filter by monetization signal, get GOLD leads in minutes.</div>
+        </div>
+      </div>
+      <div class="audience-item">
+        <span class="audience-icon">🛠</span>
+        <div>
+          <div class="audience-title">College developers</div>
+          <div class="audience-desc">You need something real to build — not a to-do app. Find genuine gaps people are complaining about, scoped to your stack and timeframe.</div>
+        </div>
+      </div>
+      <div class="audience-item">
+        <span class="audience-icon">🗺</span>
+        <div>
+          <div class="audience-title">Niche researchers</div>
+          <div class="audience-desc">Before committing months to a space, get an honest health report: demand signals, saturation evidence, audience profile, best entry angles.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- WHAT'S INSIDE -->
+  <section>
+    <div class="section-label">// What you get</div>
+    <h2>Everything in the bundle.</h2>
+
+    <ul class="inside-list">
+      <li><code>community-intelligence-engine.skill</code> <span>— the AI skill file that powers the full research pipeline</span></li>
+      <li>5 template prompts <span>— markdown files, copy-paste ready, with fill-in guides and pro tips</span></li>
+      <li>Complete usage guide <span>— install steps, prompt chaining workflows, common mistakes, quick reference cheat sheet</span></li>
+      <li>README <span>— 10 lines, tells you exactly what to open first</span></li>
+      <li>One-time purchase <span>— yours to keep, no subscription, works with any AI assistant</span></li>
+    </ul>
+  </section>
+
+  <!-- FOOTER CTA -->
+  <section class="footer-cta">
+    <h2>Start mining in 5 minutes.</h2>
+    <p>Load the skill. Pick a prompt. Fill in one placeholder. Your AI runs the rest.</p>
+    <div class="cta-group" style="justify-content:center">
+      <a href="https://virenqo.gumroad.com/l/rywyhp" class="btn-primary">
+        Get the bundle for $5 →
+      </a>
+    </div>
+    <p class="footer-note">Instant download · Works with any AI assistant</p>
+  </section>
+
+  <footer>
+    <span>Community Intelligence Engine</span>
+    <span>AI-powered · Reddit + Twitter research</span>
+  </footer>
+</div>
+
+</body>
+</html>
